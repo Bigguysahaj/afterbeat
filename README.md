@@ -10,4 +10,4 @@ Tap the pigment, press Space, or enable Mic for an acoustic pad. Use headphones 
 ## Continue development
 dist/index.html contains the interface. studio.js handles sound, input and the pigment renderer. analysis.js calculates session statistics. session.js records audio and builds the review.
 
-The issues directory contains five proposed features ready to file in https://github.com/Bigguysahaj/afterbeat. The WAV is a standalone listening exercise: compare the bass placement against click two in each example. The second example places the bass one sixteenth late at 60 BPM.
+The issues directory contains a test-harness prerequisite (00) and five proposed features (01-05), each with acceptance criteria, an automated test plan and evals. They are filed in https://github.com/Bigguysahaj/afterbeat/issues. Suggested order: 00, then 01 and 02, then 04, 03 and 05. The WAV is a standalone listening exercise: compare the bass placement against click two in each example. The second example places the bass one sixteenth late at 60 BPM.
