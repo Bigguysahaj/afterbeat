@@ -127,7 +127,7 @@ function watchStop(){
   const p=pendingPause(activeTake,now()-activeTake.start);
   if(!p||p.slip===cheeredSlip)return;
   cheeredSlip=p.slip;
-  cheer('stopped','Good catch, you stopped',p.stopDelay?'Stopped '+(p.stopDelay/1000).toFixed(1)+' s after the slip.':'You stopped on the slip itself.');
+  cheer('stopped','Caught it',(p.stopDelay?'Stopped '+(p.stopDelay/1000).toFixed(1)+' s after the slip.':'You stopped on the slip itself.')+' Next time, try to play through.');
 }
 function frame(ms){requestAnimationFrame(frame);watchStop();if(analyser&&mode==='live'&&!document.querySelector('dialog[open]')){analyser.getByteTimeDomainData(samples);let energy=0;for(const n of samples)energy+=((n-128)/128)**2;energy=Math.sqrt(energy/512);noiseFloor+= (energy-noiseFloor)*(energy<noiseFloor?.15:.004);if(energy>Math.max(.006,noiseFloor*1.9)&&energy>previous*1.25+.0015&&ms-lastMic>Math.min(110,period*.13)){strike(ms,'Snare',false);lastMic=ms}previous=.55*previous+.45*energy}if(ms-lastFrame<32)return;lastFrame=ms;focus+=(target-focus)*.15;kick*=.78;g.clearRect(0,0,width,height);smoothMotion+=(motion-smoothMotion)*.065;let scale=Math.min(width*.36,height*.295),cx=width*.5,cy=height*(width<600?.425:.46),t=ms*.00012,loose=1-focus;
 for(const p of particles){const a=p.a+.07*Math.sin(t),b=p.b+.55*Math.sin(a*2+t),r=p.r, tube=(.31+.14*Math.sin(2*a-.7))*r;let x=(.82+tube*Math.cos(b))*Math.cos(a),y=(.60+tube*Math.cos(b))*Math.sin(a)+.42*r*Math.sin(b)+.13*Math.sin(2*a+t*.4);const wave=t*1.7+smoothMotion;
