@@ -61,7 +61,10 @@ function sessionHit(t,h){
   s.previous={index:h.index,grid:h.grid};
 }
 function endSession(t){
-  missingUntil(t,Infinity,t.duration);
+  // Silence after clean playing is the drummer stopping, not missing: do not score it.
+  // After an open fumble it still counts so a fumble-then-stop is confirmed as a pause.
+  const s=t.stats;
+  if(!(s.episode===null&&s.badRun===0))missingUntil(t,Infinity,t.duration);
   delete t.stats.previous;
 }
 // Rebuild stats for takes saved before scoring moved into the session: replays stored rows.

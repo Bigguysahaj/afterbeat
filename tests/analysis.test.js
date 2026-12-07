@@ -122,9 +122,19 @@ test('replayRows leaves sheet-rhythm legacy takes unscored', () => {
   assert.equal(old.stats, undefined);
 });
 
-test('trailing silence after the last stroke is counted once the window has closed', () => {
-  // documents current behaviour: one missed check + one neutral check after clean playing
+test('rule: silence at the end after clean playing is not scored', () => {
   const s = S({ steps: clean(4), duration: 30000 });
-  assert.equal(s.total, 6); assert.equal(s.good, 4);
-  assert.equal(s.slips, 0);
+  assert.equal(s.total, 4); assert.equal(s.good, 4);
+  assert.equal(s.slips, 0); assert.equal(s.pausedAfter, 0);
+});
+
+test('rule: a fumble followed by silence to the end is still confirmed as a pause', () => {
+  const s = S({ steps: [0, 0, 300, 300], duration: 30000 });
+  assert.equal(s.slips, 1); assert.equal(s.pausedAfter, 1);
+  assert.ok(s.moments.some(m => m.kind === 'Pause confirmed'));
+});
+
+test('rule: silence mid-session after clean playing is still scored (bounded to two checks)', () => {
+  const s = S({ steps: [0, 0, { skip: 6 }, 0] });
+  assert.equal(s.total, 5); assert.equal(s.good, 3);
 });
