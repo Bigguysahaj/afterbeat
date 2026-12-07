@@ -18,8 +18,7 @@ async function storage(take){
 }
 storage().then(async t=>{
   if(t?.rows){
-    const pattern=t.rhythm.includes('Semiquaver')?[...Array(16).keys()]:t.rhythm.includes('Quaver')?[0,2,4,6,8,10,12,14]:t.rhythm.includes('Sheet')?null:[0,4,8,12];
-    if(pattern){t.pattern=pattern;t.stats=newSessionStats();for(const r of t.rows)sessionHit(t,{...r,grid:r.time-r.ms,ok:r.label==='On the beat',error:r.ms});endSession(t)}
+    replayRows(t);
     delete t.rows;if(!latestTake&&!activeTake)await storage(t);
   }
   if(!latestTake&&t){latestTake=t;if($('reviewer').open)renderTake()}

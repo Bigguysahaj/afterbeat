@@ -7,6 +7,9 @@ From this extracted Afterbeat folder, run `python3 -m http.server 8000 --directo
 ## Play
 Tap the pigment, press Space, or enable Mic for an acoustic pad. Use headphones with the metronome. Choose quarters, quavers, semiquavers or a manually confirmed single-bar sheet rhythm. Start a session to capture audio and see timing feedback as you play. Finish to review accuracy, time to first fumble, pauses and recovery. The latest recording stays in the browser on that device.
 
+## Test
+Run `npm test` (or `node --test`). Needs Node 20+, no packages. `tests/` loads the real `dist/analysis.js` and checks each rule in the review's "How this is measured" text.
+
 ## Continue development
 dist/index.html contains the interface. studio.js handles sound, input and the pigment renderer. analysis.js calculates session statistics. session.js records audio and builds the review.
 

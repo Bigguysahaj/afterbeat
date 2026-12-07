@@ -64,3 +64,12 @@ function endSession(t){
   missingUntil(t,Infinity,t.duration);
   delete t.stats.previous;
 }
+// Rebuild stats for takes saved before scoring moved into the session: replays stored rows.
+// Returns false for sheet rhythms (the bar is not stored), leaving the take unscored.
+function replayRows(t){
+  const pattern=t.rhythm.includes('Semiquaver')?[...Array(16).keys()]:t.rhythm.includes('Quaver')?[0,2,4,6,8,10,12,14]:t.rhythm.includes('Sheet')?null:[0,4,8,12];
+  if(!pattern)return false;
+  t.pattern=pattern;t.stats=newSessionStats();
+  for(const r of t.rows)sessionHit(t,{...r,grid:r.time-r.ms,ok:r.label==='On the beat',error:r.ms});
+  endSession(t);return true;
+}
