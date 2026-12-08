@@ -60,7 +60,11 @@ function strike(t=now(),v=$('voice').value,audible=true){
   const label=duplicate?'Extra stroke':outside?(error<0?'Early':'Late'):'On the beat';
   const detail=Math.round(Math.abs(error))+' ms '+(error<0?'early':'late');
   status(label+'.',Math.abs(error)<1?'Centred':detail);
-  if(mode==='live'&&activeTake)sessionHit(activeTake,{time:t-activeTake.start,index,error,duplicate,ok:!duplicate&&!outside,grid:t-activeTake.start-error});
+  if(mode==='live'&&activeTake){
+    const s=activeTake.stats,recovered=s.recovered,recoveryTime=s.recoveryTime;
+    sessionHit(activeTake,{time:t-activeTake.start,index,error,duplicate,ok:!duplicate&&!outside,grid:t-activeTake.start-error});
+    if(s.recovered>recovered)cheer('recovered','Nice, you recovered','Three clean strokes · confirmed '+((s.recoveryTime-recoveryTime)/1000).toFixed(1)+' s after the slip.');
+  }
 
 }
 function stopDemo(){
@@ -108,7 +112,24 @@ $('mic').onclick=async()=>{
   finally{$('mic').disabled=false}
 };
 const samples=new Uint8Array(512);let lastFrame=0;
-function frame(ms){requestAnimationFrame(frame);if(analyser&&mode==='live'&&!document.querySelector('dialog[open]')){analyser.getByteTimeDomainData(samples);let energy=0;for(const n of samples)energy+=((n-128)/128)**2;energy=Math.sqrt(energy/512);noiseFloor+= (energy-noiseFloor)*(energy<noiseFloor?.15:.004);if(energy>Math.max(.006,noiseFloor*1.9)&&energy>previous*1.25+.0015&&ms-lastMic>Math.min(110,period*.13)){strike(ms,'Snare',false);lastMic=ms}previous=.55*previous+.45*energy}if(ms-lastFrame<32)return;lastFrame=ms;focus+=(target-focus)*.15;kick*=.78;g.clearRect(0,0,width,height);smoothMotion+=(motion-smoothMotion)*.065;let scale=Math.min(width*.36,height*.295),cx=width*.5,cy=height*(width<600?.425:.46),t=ms*.00012,loose=1-focus;
+// Live encouragement: a toast for a recovery (from strike) or for stopping after a slip (polled here).
+let toastTimer,cheerTake=null,cheeredSlip=null;
+function cheer(kind,title,detail){
+  const box=$('toast');box.className=kind;box.querySelector('strong').textContent=title;box.querySelector('span').textContent=detail;
+  box.hidden=false;requestAnimationFrame(()=>box.classList.add('show'));
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.classList.remove('show'),2600);
+  kick=1;motion+=kind==='recovered'?.7:.4;target=.98;
+}
+function watchStop(){
+  if(typeof activeTake==='undefined')return; // session.js not loaded yet on the first frame
+  if(cheerTake!==activeTake){cheerTake=activeTake;cheeredSlip=null;clearTimeout(toastTimer);$('toast').classList.remove('show')}
+  if(!activeTake)return;
+  const p=pendingPause(activeTake,now()-activeTake.start);
+  if(!p||p.slip===cheeredSlip)return;
+  cheeredSlip=p.slip;
+  cheer('stopped','Caught it',(p.stopDelay?'Stopped '+(p.stopDelay/1000).toFixed(1)+' s after the slip.':'You stopped on the slip itself.')+' Next time, try to play through.');
+}
+function frame(ms){requestAnimationFrame(frame);watchStop();if(analyser&&mode==='live'&&!document.querySelector('dialog[open]')){analyser.getByteTimeDomainData(samples);let energy=0;for(const n of samples)energy+=((n-128)/128)**2;energy=Math.sqrt(energy/512);noiseFloor+= (energy-noiseFloor)*(energy<noiseFloor?.15:.004);if(energy>Math.max(.006,noiseFloor*1.9)&&energy>previous*1.25+.0015&&ms-lastMic>Math.min(110,period*.13)){strike(ms,'Snare',false);lastMic=ms}previous=.55*previous+.45*energy}if(ms-lastFrame<32)return;lastFrame=ms;focus+=(target-focus)*.15;kick*=.78;g.clearRect(0,0,width,height);smoothMotion+=(motion-smoothMotion)*.065;let scale=Math.min(width*.36,height*.295),cx=width*.5,cy=height*(width<600?.425:.46),t=ms*.00012,loose=1-focus;
 for(const p of particles){const a=p.a+.07*Math.sin(t),b=p.b+.55*Math.sin(a*2+t),r=p.r, tube=(.31+.14*Math.sin(2*a-.7))*r;let x=(.82+tube*Math.cos(b))*Math.cos(a),y=(.60+tube*Math.cos(b))*Math.sin(a)+.42*r*Math.sin(b)+.13*Math.sin(2*a+t*.4);const wave=t*1.7+smoothMotion;
 const curl=Math.sin(3*a+wave+.7*Math.sin(2*a-wave));
 x+=.21*curl+.12*Math.cos(5*a-wave*.65);

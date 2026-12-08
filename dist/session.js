@@ -18,8 +18,7 @@ async function storage(take){
 }
 storage().then(async t=>{
   if(t?.rows){
-    const pattern=t.rhythm.includes('Semiquaver')?[...Array(16).keys()]:t.rhythm.includes('Quaver')?[0,2,4,6,8,10,12,14]:t.rhythm.includes('Sheet')?null:[0,4,8,12];
-    if(pattern){t.pattern=pattern;t.stats=newSessionStats();for(const r of t.rows)sessionHit(t,{...r,grid:r.time-r.ms,ok:r.label==='On the beat',error:r.ms});endSession(t)}
+    replayRows(t);
     delete t.rows;if(!latestTake&&!activeTake)await storage(t);
   }
   if(!latestTake&&t){latestTake=t;if($('reviewer').open)renderTake()}
@@ -69,7 +68,8 @@ function renderTake(){
   metric(seconds(s.longest),'Longest continuous on-time run');
   metric(s.slips?Math.round(100*s.recovered/s.slips)+'%':'—',s.recovered+' of '+s.slips+' fumbles recovered while playing');
   if(s.recovered)metric(seconds(s.recoveryTime/s.recovered),'Average time to confirm recovery');
-  if(s.pausedAfter)metric(seconds(s.pauseDelay/s.pausedAfter),'Average fumble-to-confirmed-pause · '+s.pausedAfter+' pause(s)');
+  if(s.pausedAfter&&s.stopDelay!==undefined)metric(seconds(s.stopDelay/s.pausedAfter),'Average time to stop after a fumble · '+s.pausedAfter+' stop(s)');
+  else if(s.pausedAfter)metric(seconds(s.pauseDelay/s.pausedAfter),'Average fumble-to-confirmed-pause · '+s.pausedAfter+' pause(s)');
   else metric('None','Detected pauses following a fumble');
   const detail=s.pausedAfter?'Keep counting through a slip. Aim to land the next three notes before stopping.':s.slips>s.recovered?'Practise the return: after a loose stroke, aim for three even strokes at the same tempo.':s.early>s.late+2?'Several strokes landed early. Count the space before the next attack.':s.late>s.early+2?'Several strokes landed late. Prepare the stick before the next pulse.':s.slips?'You found the beat again. Try to extend the first clean passage by one bar.':'Repeat this tempo and add one more clean bar.';
   $('exercise').textContent=s.total<4?'Play a full bar for a more useful comparison.':detail;

@@ -1,0 +1,5 @@
+{
+  "name": "afterbeat",
+  "private": true,
+  "scripts": { "test": "node --test" }
+}
